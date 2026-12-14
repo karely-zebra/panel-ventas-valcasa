@@ -183,9 +183,9 @@ details.defs dd{margin:0}
       <summary>Cómo se mide cada indicador</summary>
       <dl>
         <dt>Leads de Liner recibidos</dt><dd>Leads que entran a «CITA AGENDADA CC» en el embudo de Ventas en el mes. Cuentan para el asesor que los recibe.</dd>
-        <dt>Contactados por llamada</dt><dd>De esos, los que tienen al menos una llamada saliente del mismo asesor en CallPicker, desde que llegaron hasta fin de mes.</dd>
+        <dt>Contactados por llamada</dt><dd>De esos, los que tienen al menos una llamada saliente del mismo asesor en CallPicker al teléfono del lead (10 dígitos), desde que llegaron hasta fin de mes.</dd>
         <dt>Contactados por movimiento y tiempo</dt><dd>Entradas a «PRIMER CONTACTO / CONFIRMACIÓN Asesor». El tiempo promedio cuenta solo las que vienen directo de «CITA AGENDADA CC», desde que llegó hasta que lo movieron.</dd>
-        <dt>Leads reasignados</dt><dd>Cambios de responsable de un asesor a otro hechos por el robot (sin atención a tiempo). Se cuentan contra el asesor que lo tenía.</dd>
+        <dt>Leads reasignados</dt><dd>Leads que el robot de 36 h le quitó a un asesor: cambio de responsable hecho por robot y el campo «Asesor anterior» con ese asesor. Se cuentan contra el asesor que lo perdió.</dd>
         <dt>Contacto exitoso y cita confirmada</dt><dd>Entradas a «PRIMER CONTACTO REALIZADO EXITOSO»; confirmada = el campo «Cita Confirmada (Ventas)» dice «Si». El % se calcula sobre los leads de Liner recibidos, igual que el Sheet.</dd>
         <dt>Regresan a Call Center</dt><dd>Entradas a «REGRESAR A CALL CENTER». Se separan según si su cita del Call Center fue ese mes, un mes anterior o si nunca pasó por Call Center.</dd>
         <dt>Visitas</dt><dd>Entradas a «VISITA REALIZADA» o «Videollamada REALIZADA». El objetivo usa las visitas de leads de Call Center (campo «Origen de lead (ventas)») entre los leads de Liner recibidos.</dd>
@@ -200,7 +200,7 @@ details.defs dd{margin:0}
 <script>
 (function () {
   "use strict";
-  var VERSION = "20261214T140000";
+  var VERSION = "20261214T160000";
   var API = "https://n8n-n8n.9qd6cz.easypanel.host/webhook/valcasa-ventas?k=b82073e0891ff4f91a8a467a";
   var KOMMO = "https://valcasa.kommo.com/leads/detail/";
   var EQUIPO = ["9480196", "9480208", "9480216", "9480220", "15313283"];
