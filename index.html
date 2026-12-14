@@ -136,7 +136,7 @@ details.defs dd{margin:0}
       <div>
         <div class="eyebrow">Valcasa · Ventas</div>
         <h1>Scorecard del equipo de ventas</h1>
-        <p class="sub">Equipo de Karla Aguirre · calculado directo de Kommo y CallPicker cada vez que abres la página</p>
+        <p class="sub">Equipo de Karla Aguirre · mismos números del Scorecard 2026, con los leads detrás de cada uno</p>
       </div>
     </div>
     <div class="status" aria-live="polite">
@@ -184,17 +184,16 @@ details.defs dd{margin:0}
       <summary>Cómo se mide cada indicador</summary>
       <p>Qué tiene que hacer cada asesor en Kommo para que su número suba: <a href="manual-scorecard.pdf" target="_blank" rel="noopener">Manual para asesores (PDF)</a>.</p>
       <dl>
-        <dt>Leads de Liner recibidos</dt><dd>Leads que entran a «CITA AGENDADA CC» en el embudo de Ventas en el mes. Cuentan para el asesor que los recibe.</dd>
-        <dt>Contactados por llamada</dt><dd>De esos, los que tienen al menos una llamada saliente del mismo asesor en CallPicker al teléfono del lead (10 dígitos), desde que llegaron hasta fin de mes.</dd>
-        <dt>Contactados por movimiento y tiempo</dt><dd>Entradas a «PRIMER CONTACTO / CONFIRMACIÓN Asesor». El tiempo promedio cuenta solo las que vienen directo de «CITA AGENDADA CC», desde que llegó hasta que lo movieron.</dd>
-        <dt>Leads reasignados</dt><dd>Leads que el robot de 36 h le quitó a un asesor: cambio de responsable hecho por robot y el campo «Asesor anterior» con ese asesor. Se cuentan contra el asesor que lo perdió.</dd>
-        <dt>Contacto exitoso y cita confirmada</dt><dd>Entradas a «PRIMER CONTACTO REALIZADO EXITOSO»; confirmada = el campo «Cita Confirmada (Ventas)» dice «Si». El % se calcula sobre los leads de Liner recibidos, igual que el Sheet.</dd>
-        <dt>Regresan a Call Center</dt><dd>Entradas a «REGRESAR A CALL CENTER». Se separan según si su cita del Call Center fue ese mes, un mes anterior o si nunca pasó por Call Center.</dd>
-        <dt>Visitas</dt><dd>Entradas a «VISITA REALIZADA»; presencial o videollamada sale del campo «Tipo de visita» (la etapa «Videollamada REALIZADA» no suma, igual que el manual). El objetivo usa las visitas de leads de Call Center (campo «Origen de lead (ventas)») entre los leads de Liner recibidos.</dd>
-        <dt>Apartados</dt><dd>Registros de apartado (unidades y valor de la propiedad) con fecha del mes.</dd>
-        <dt>Documentación</dt><dd>Leads que entran a «AVALÚO» en el embudo Firma; entregada = el campo «Documentación Apartado» dice «Entregada».</dd>
-        <dt>Firmas de contrato y escrituración</dt><dd>Entradas a «firma de contrato» y a «Logrado con éxito (CARPETA COMPLETA)» en el embudo Firma.</dd>
-        <dt>Cumplimiento</dt><dd>Peso × lo logrado contra la meta, con tope en 100 %. En metas de «igual o menor», se cumple si no se pasa. Si en el mes no hubo leads recibidos, los objetivos en % se dan por cumplidos. Semáforo: verde 100 %, ámbar desde 70 %, rojo abajo.</dd>
+        <dt>De dónde salen los números</dt><dd>De las mismas filas y fórmulas del archivo «CRM · Reporte de métricas 2026 · Valcasa», que llenan los webhooks de Kommo al mover cada lead. Por eso el panel cuadra siempre con el Scorecard que revisa Sandy. Si un número no cuadra con lo que pasó, se corrige en Kommo, nunca a mano en la hoja.</dd>
+        <dt>Leads de liner recibidos / contactados por llamada</dt><dd>Pestaña «Leads Ventas» por mes de cambio de etapa; contactado = tiene al menos una llamada del asesor en CallPicker en el mes de recepción.</dd>
+        <dt>Contactados por movimiento y tiempo</dt><dd>Pestaña «Tiempo de Contacto»; el tiempo es el promedio de su ventana de cambio.</dd>
+        <dt>Leads reasignados</dt><dd>Pestaña «Reasignación 36hrs», contra el asesor anterior.</dd>
+        <dt>Contacto exitoso y cita confirmada</dt><dd>Pestaña «Confirmación de cita»; confirmada = «Confirmó cita» = Si en el momento del movimiento.</dd>
+        <dt>Regresan a Call Center</dt><dd>Pestaña «Regresó a CC», separada en asignados este mes, de meses previos o sin paso por CC.</dd>
+        <dt>Visitas</dt><dd>Pestaña «Citas realizadas»; origen y tipo de visita como quedaron al mover a «Visita realizada». El objetivo usa visitas de Call Center ÷ leads de liner recibidos.</dd>
+        <dt>Apartados</dt><dd>Pestaña «Apartados»: unidades y valor.</dd>
+        <dt>Documentación, firmas y escrituración</dt><dd>Pestañas «Avalúo», «Firma contrato» y «Venta completada».</dd>
+        <dt>Cumplimiento</dt><dd>Mismas fórmulas, pesos y metas del Scorecard (equipo) y del Espejo por asesor. Si no hubo leads recibidos en el mes, los objetivos en % dan 0, igual que el Sheet.</dd>
       </dl>
     </details>
   </section>
@@ -202,10 +201,10 @@ details.defs dd{margin:0}
 <script>
 (function () {
   "use strict";
-  var VERSION = "20261214T170000";
-  var API = "https://n8n-n8n.9qd6cz.easypanel.host/webhook/valcasa-ventas?k=b82073e0891ff4f91a8a467a";
+  var VERSION = "20261214T190000";
+  var API = "https://n8n-n8n.9qd6cz.easypanel.host/webhook/valcasa-ventas-crm?k=b82073e0891ff4f91a8a467a";
   var KOMMO = "https://valcasa.kommo.com/leads/detail/";
-  var EQUIPO = ["9480196", "9480208", "9480216", "9480220", "15313283"];
+  var EQUIPO = ["César Pérez", "Celina Martinez", "Abraham Sosa", "Luciano Pares", "Alexia Núñez Canche"];
   var INICIO = "2026-07";
   var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   var datos = null, sel = { asesor: "", mes: "", ind: null };
@@ -215,67 +214,63 @@ details.defs dd{margin:0}
   function hoyMes() { var f = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit" }).format(new Date()); return f.slice(0, 7); }
   function mesesLista() { var out = [], m = INICIO, fin = hoyMes(); while (m <= fin) { out.push(m); var p = m.split("-").map(Number); p[1]++; if (p[1] > 12) { p[1] = 1; p[0]++; } m = p[0] + "-" + String(p[1]).padStart(2, "0"); } return out; }
   var pct = function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; };
+  var pctC = function (v) { var x = Math.round(v * 10000) / 100; return (x % 1 ? x.toFixed(2) : String(x)) + "%"; };
   var mxn = function (v) { return "$" + Math.round(v).toLocaleString("es-MX"); };
-  function hm(min) { if (min == null) return "—"; var h = Math.floor(min / 60), m = Math.round(min % 60); return h + ":" + String(m).padStart(2, "0") + " h"; }
+  function hm(h) { if (h == null) return "—"; var t = Math.round(h * 3600), H = Math.floor(t / 3600), M = Math.floor((t % 3600) / 60), S = t % 60; return H + ":" + String(M).padStart(2, "0") + ":" + String(S).padStart(2, "0"); }
+  var low = function (s) { return String(s || "").toLowerCase(); };
 
-  // Indicadores: filtro sobre los hechos del mes (y del asesor si hay uno elegido)
+  // Indicadores: cada uno cuenta las filas de una pestaña del CRM con el mismo criterio que la fórmula del Sheet
   var IND = {
-    rec: { l: "Leads de Liner recibidos en ventas", t: "rec" },
+    rec: { l: "Leads de liner recibidos en ventas", t: "rec" },
     rec_ll: { l: "Leads contactados por llamada", t: "rec", f: function (h) { return h.x.ll > 0; } },
     mov: { l: "Leads contactados por movimiento", t: "mov" },
-    mov_cc: { l: "Tiempo promedio de contacto (por movimiento)", t: "mov", f: function (h) { return h.x.de === 50760809 && h.x.min != null; }, valor: function (hs) { return hs.length ? hm(hs.reduce(function (s, h) { return s + h.x.min; }, 0) / hs.length) : "—"; } },
+    mov_t: { l: "Tiempo promedio de contacto (por movimiento)", t: "mov", f: function (h) { return h.x.h != null; }, valor: function (hs) { return hs.length ? hm(hs.reduce(function (s, h) { return s + h.x.h; }, 0) / hs.length) : "—"; } },
     rea: { l: "Leads reasignados", t: "rea" },
     exi: { l: "Leads en «contacto exitoso»", t: "exi" },
-    exi_cc: { l: "Leads con cita confirmada", t: "exi", f: function (h) { return h.x.cc === "Si"; } },
+    exi_cc: { l: "Leads con cita confirmada", t: "exi", f: function (h) { return low(h.x.cc) === "si"; } },
     reg: { l: "Leads que regresan a Call Center", t: "reg" },
-    reg_si: { l: "Su cita de Call Center fue este mes", t: "reg", f: function (h) { return h.x.cc === "SÍ"; } },
-    reg_no: { l: "Su cita de Call Center fue en mes(es) previo(s)", t: "reg", f: function (h) { return h.x.cc === "NO"; } },
-    reg_sin: { l: "Sin paso por Call Center", t: "reg", f: function (h) { return h.x.cc === "SIN CC"; } },
+    reg_si: { l: "Asignados este mes", t: "reg", f: function (h) { return low(h.x.cc) === "sí"; } },
+    reg_no: { l: "Asignados de mes(es) previo(s)", t: "reg", f: function (h) { return low(h.x.cc) === "no"; } },
+    reg_sin: { l: "Sin paso por CC", t: "reg", f: function (h) { return low(h.x.cc) === "sin cc"; } },
     vis: { l: "Visitas totales", t: "vis" },
-    vis_mm: { l: "Visitas de leads del mismo mes", t: "vis", f: function (h) { return h.x.mm; } },
-    vis_prev: { l: "Visitas de leads de meses anteriores", t: "vis", f: function (h) { return !h.x.mm; } },
-    vis_cc: { l: "Visitas de leads de Call Center", t: "vis", f: function (h) { return h.x.origen === "Callcenter"; } },
-    vis_am: { l: "Visitas de Alta Manual (asesores)", t: "vis", f: function (h) { return h.x.origen === "Alta manual"; } },
-    vis_sp: { l: "Visitas sin perfilamiento", t: "vis", f: function (h) { return h.x.origen === "Sin perfilamiento"; } },
-    vis_rl: { l: "Visitas de reactivados de Lost", t: "vis", f: function (h) { return h.x.origen === "Reactivado Lost"; } },
-    vis_pr: { l: "Visitas presenciales", t: "vis", f: function (h) { return h.x.tipo === "Presencial"; } },
-    vis_vi: { l: "Videollamadas", t: "vis", f: function (h) { return h.x.tipo === "Videollamada"; } },
+    vis_mm: { l: "Visitas de leads del mismo mes", t: "vis", f: function (h) { return low(h.x.mm) === "sí"; } },
+    vis_prev: { l: "Visitas de leads de meses anteriores", t: "vis", f: function (h) { return h.x.mm === "" || low(h.x.mm) === "no"; } },
+    vis_cc: { l: "Visitas de leads de Call Center", t: "vis", f: function (h) { return low(h.x.origen) === "callcenter"; } },
+    vis_am: { l: "Visitas de Alta Manual Asesores (registrado)", t: "vis", f: function (h) { return low(h.x.origen) === "alta manual"; } },
+    vis_sp: { l: "Visitas sin perfilamiento de CC", t: "vis", f: function (h) { return low(h.x.origen) === "sin perfilamiento"; } },
+    vis_rl: { l: "Visitas de leads Reactivados (perdidos)", t: "vis", f: function (h) { return low(h.x.origen) === "reactivado lost"; } },
+    vis_pr: { l: "Visitas Presenciales", t: "vis", f: function (h) { return low(h.x.tipo) === "presencial"; } },
+    vis_vi: { l: "Videollamadas", t: "vis", f: function (h) { return low(h.x.tipo) === "videollamada"; } },
     apa: { l: "Leads que apartaron", t: "apa" },
     apa_u: { l: "Unidades apartadas", t: "apa", valor: function (hs) { return String(hs.reduce(function (s, h) { return s + (h.x.u || 0); }, 0)); } },
     apa_v: { l: "Valor de apartados", t: "apa", valor: function (hs) { return mxn(hs.reduce(function (s, h) { return s + (h.x.v || 0); }, 0)); } },
-    ava: { l: "Leads en avalúo", t: "ava" },
-    ava_e: { l: "Documentación entregada", t: "ava", f: function (h) { return h.x.doc === "Entregada"; } },
-    ava_p: { l: "Documentación pendiente", t: "ava", f: function (h) { return h.x.doc !== "Entregada"; } },
+    ava_e: { l: "Leads con documentación Entregada", t: "ava", f: function (h) { return low(h.x.doc) === "entregada"; } },
+    ava_p: { l: "Leads con documentación Pendiente", t: "ava", f: function (h) { return low(h.x.doc) === "pendiente"; } },
+    ava: { l: "Leads en proceso de Avalúo", t: "ava" },
     con: { l: "Firmas de contrato", t: "con" },
-    esc: { l: "Escrituraciones (carpeta completa)", t: "esc" }
+    esc: { l: "Firmas de escrituración (carpeta completa)", t: "esc" }
   };
-
-  // Objetivos: mismos pesos y metas que el Sheet (general y por asesor)
+  // Objetivos con las fórmulas de «Scorecard 2026» (equipo) y «Espejo | Scorecard 2026 | Por Asesor»
   var OBJ = [
-    { k: "pa", l: "Primera atención de leads", wG: .15, wA: .25, meta: 1, tipo: "min", real: function (c) { return razon(c.rec_ll, c.rec); }, inds: ["rec", "rec_ll", "mov", "mov_cc"] },
-    { k: "re", l: "Mantener en cero los leads reasignados", wG: .05, wA: .05, meta: 0, tipo: "cero", real: function (c) { return razon(c.rea, c.rec, c.rea ? 1 : 0); }, inds: ["rea"] },
-    { k: "cc", l: "Lograr la confirmación de citas", wG: .20, wA: .25, meta: .8, tipo: "min", real: function (c) { return razon(c.exi_cc, c.rec); }, inds: ["exi", "exi_cc"] },
-    { k: "rg", l: "Reducir leads regresados al Call Center", wG: .05, wA: .05, meta: .2, tipo: "max", real: function (c) { return razon(c.reg, c.rec); }, inds: ["reg", "reg_si", "reg_no", "reg_sin"] },
-    { k: "vi", l: "Registrar visitas realizadas", wG: .20, wA: .15, meta: .6, tipo: "min", real: function (c) { return razon(c.vis_cc, c.rec); }, inds: ["vis", "vis_mm", "vis_prev", "vis_cc", "vis_am", "vis_sp", "vis_rl", "vis_pr", "vis_vi"] },
-    { k: "ap", l: "Lograr apartados", wG: .15, wA: .25, meta: 2, tipo: "min", num: true, real: function (c) { return c.apa_u; }, inds: ["apa", "apa_u", "apa_v"] },
-    { k: "do", l: "Documentación completa", wG: .10, meta: 1, tipo: "min", real: function (c) { return razon(c.ava_e, c.ava); }, inds: ["ava", "ava_e", "ava_p"] },
-    { k: "fc", l: "Firmas de contrato", wG: .05, meta: 8, tipo: "min", num: true, real: function (c) { return c.con; }, inds: ["con"] },
-    { k: "es", l: "Escrituración", wG: .05, meta: 9, tipo: "min", num: true, real: function (c) { return c.esc; }, inds: ["esc"] }
+    { l: "Primera atención de leads", wG: .15, wA: .25, meta: 1, real: function (c) { return razon(c.rec_ll, c.rec); }, cump: function (w, r) { return r == null ? 0 : w * Math.min(r / 1, 1); }, ok: function (r) { return r >= 1; }, inds: ["rec", "rec_ll", "mov", "mov_t"] },
+    { l: "Mantener en cero los leads reasignados", wG: .05, wA: .05, meta: 0, tipo: "max", real: function (c) { return razon(c.rea, c.rec); }, cump: function (w, r) { return r == null ? 0 : w * Math.max(0, 1 - r); }, ok: function (r) { return r <= 0; }, inds: ["rea"] },
+    { l: "Lograr la confirmación de citas", wG: .20, wA: .25, meta: .8, real: function (c) { return razon(c.exi_cc, c.rec); }, cump: function (w, r) { return r == null ? 0 : w * Math.min(r / .8, 1); }, ok: function (r) { return r >= .8; }, inds: ["exi", "exi_cc"] },
+    { l: "Reducir leads regresados al Call Center", wG: .05, wA: .05, meta: .2, tipo: "max", real: function (c) { return razon(c.reg, c.rec); }, cump: function (w, r, asesor) { if (r == null) return 0; if (r === 0) return asesor ? 0 : w; return w * Math.min(.2 / r, 1); }, ok: function (r) { return r <= .2; }, inds: ["reg", "reg_si", "reg_no", "reg_sin"] },
+    { l: "Registrar visitas realizadas", wG: .20, wA: .15, meta: .6, real: function (c) { return razon(c.vis_cc, c.rec); }, cump: function (w, r) { return r == null ? 0 : w * Math.min(r / .6, 1); }, ok: function (r) { return r >= .6; }, inds: ["vis", "vis_mm", "vis_prev", "vis_cc", "vis_am", "vis_sp", "vis_rl", "vis_pr", "vis_vi"] },
+    { l: "Lograr apartados", wG: .15, wA: .25, meta: 2, num: true, real: function (c) { return c.apa_u; }, cump: function (w, r) { return w * Math.min(r / 2, 1); }, ok: function (r) { return r >= 2; }, inds: ["apa", "apa_u", "apa_v"] },
+    { l: "Lograr la integración de la documentación", wG: .10, meta: 1, real: function (c) { return razon(c.ava_e, c.ava); }, cump: function (w, r) { return r == null ? 0 : w * Math.min(r, 1); }, ok: function (r) { return r >= 1; }, inds: ["ava_e", "ava_p", "ava"] },
+    { l: "Lograr las firmas de contrato", wG: .05, meta: 8, num: true, real: function (c) { return c.con; }, cump: function (w, r) { return w * Math.min(r / 8, 1); }, ok: function (r) { return r >= 8; }, inds: ["con"] },
+    { l: "Lograr las firmas de escrituración", wG: .05, meta: 9, num: true, real: function (c) { return c.esc; }, cump: function (w, r) { return w * Math.min(r / 9, 1); }, ok: function (r) { return r >= 9; }, inds: ["esc"] }
   ];
-  function razon(a, b, siCero) { return b ? a / b : (siCero == null ? null : siCero); }
+  function razon(a, b) { return b ? a / b : null; }
 
-  function hechosDe(mes, asesor) { return datos.hechos.filter(function (h) { return h.f.slice(0, 7) === mes && (!asesor || h.a === asesor); }); }
+  function hechosDe(mes, asesor) { return datos.hechos.filter(function (h) { return h.m === mes && (!asesor || h.a === asesor); }); }
   function filtrar(hs, k) { var d = IND[k]; return hs.filter(function (h) { return h.t === d.t && (!d.f || d.f(h)); }); }
   function conteos(hs) { var c = {}; for (var k in IND) c[k] = filtrar(hs, k).length; c.apa_u = filtrar(hs, "apa").reduce(function (s, h) { return s + (h.x.u || 0); }, 0); return c; }
   function evaluar(o, c, asesor) {
     var w = asesor ? o.wA : o.wG; if (w == null) return null;
-    var r = o.real(c), logro;
-    if (r == null) logro = 1;
-    else if (o.tipo === "min") logro = o.meta ? Math.min(r / o.meta, 1) : 1;
-    else if (o.tipo === "max") logro = r <= o.meta ? 1 : o.meta / r;
-    else logro = r === 0 ? 1 : 0;
-    var ok = r == null ? null : (o.tipo === "min" ? r >= o.meta : r <= o.meta);
-    return { w: w, real: r, logro: logro, ok: ok, cump: w * logro };
+    var r = o.real(c), cump = o.cump(w, r, asesor);
+    return { w: w, real: r, logro: w ? cump / w : 0, ok: r == null ? null : o.ok(r), cump: cump };
   }
   function total(mes, asesor) { var c = conteos(hechosDe(mes, asesor)), s = 0; OBJ.forEach(function (o) { var e = evaluar(o, c, asesor); if (e) s += e.cump; }); return s; }
   function sem(l) { return el("span", { cls: "sem " + (l >= .999 ? "v" : l >= .7 ? "a" : "r"), title: l >= .999 ? "Verde" : l >= .7 ? "Ámbar" : "Rojo" }); }
@@ -283,7 +278,7 @@ details.defs dd{margin:0}
   function pintarControles() {
     var a = $("asesor"); if (!a.options.length) {
       a.appendChild(el("option", { value: "", text: "Todo el equipo" }));
-      EQUIPO.forEach(function (id) { a.appendChild(el("option", { value: id, text: datos.asesores[id] || id })); });
+      EQUIPO.forEach(function (id) { a.appendChild(el("option", { value: id, text: id })); });
     }
     var m = $("mes"); if (!m.options.length) {
       mesesLista().reverse().forEach(function (x) { m.appendChild(el("option", { value: x, text: nomMes(x) })); });
@@ -303,7 +298,7 @@ details.defs dd{margin:0}
   function pintarTabla() {
     var hs = hechosDe(sel.mes, sel.asesor), c = conteos(hs), tb = $("sc"), s = 0, sw = 0;
     tb.textContent = "";
-    $("titulo").textContent = "Scorecard · " + (sel.asesor ? datos.asesores[sel.asesor] : "Todo el equipo") + " · " + nomMes(sel.mes);
+    $("titulo").textContent = "Scorecard · " + (sel.asesor || "Todo el equipo") + " · " + nomMes(sel.mes);
     $("nota-mes").textContent = sel.mes === hoyMes() ? "Mes en curso: se actualiza al abrir la página" : "";
     OBJ.forEach(function (o, i) {
       var e = evaluar(o, c, sel.asesor); if (!e) return;
@@ -312,7 +307,7 @@ details.defs dd{margin:0}
       var realTxt = e.real == null ? "Sin leads" : o.num ? String(e.real) : pct(e.real);
       var varTxt = e.real == null ? "—" : o.num ? String(e.real - o.meta) : (Math.round((e.real - o.meta) * 100) + "%");
       tb.appendChild(el("tr", { cls: "obj" }, [el("td", { text: (i + 1) + ". " + o.l }), el("td", { cls: "n", text: pct(e.w) }), el("td", { cls: "n", text: metaTxt }), el("td", { cls: "n", text: realTxt }), el("td", { cls: "n", text: varTxt }),
-        el("td", {}, [e.ok == null ? el("span", { cls: "na", text: "—" }) : el("span", { cls: e.ok ? "si" : "no", text: e.ok ? "Sí" : "No" })]), el("td", {}, [sem(e.logro)]), el("td", { cls: "n", text: pct(e.cump) })]));
+        el("td", {}, [e.ok == null ? el("span", { cls: "na", text: "—" }) : el("span", { cls: e.ok ? "si" : "no", text: e.ok ? "Sí" : "No" })]), el("td", {}, [sem(e.logro)]), el("td", { cls: "n", text: pctC(e.cump) })]));
       o.inds.forEach(function (k) {
         var d = IND[k], lista = filtrar(hs, k), val = d.valor ? d.valor(lista) : String(lista.length);
         var tr = el("tr", { cls: "ind click" + (sel.ind === k ? " sel" : "") }, [el("td", { text: d.l }), el("td"), el("td"), el("td", { cls: "n" }, [el("button", { type: "button", cls: "lnk", text: val, "aria-label": d.l + ": ver leads" })]), el("td"), el("td"), el("td"), el("td")]);
@@ -320,19 +315,19 @@ details.defs dd{margin:0}
         tb.appendChild(tr);
       });
     });
-    tb.appendChild(el("tr", { cls: "tot" }, [el("td", { text: "Total" }), el("td", { cls: "n", text: pct(sw) }), el("td"), el("td"), el("td"), el("td"), el("td", {}, [sem(s / (sw || 1))]), el("td", { cls: "n", text: pct(s) })]));
+    tb.appendChild(el("tr", { cls: "tot" }, [el("td", { text: "Total" }), el("td", { cls: "n", text: pct(sw) }), el("td"), el("td"), el("td"), el("td"), el("td", {}, [sem(s / (sw || 1))]), el("td", { cls: "n", text: pctC(s) })]));
   }
   function detalle(h) {
     var x = h.x;
     switch (h.t) {
-      case "rec": return x.ll ? x.ll + " llamada(s) del asesor" : "Sin llamada del asesor";
-      case "mov": return x.min != null ? "Movido " + hm(x.min) + " después de su etapa anterior" : "";
-      case "exi": return "Cita confirmada: " + (x.cc || "sin dato");
-      case "reg": return x.cc === "SÍ" ? "Cita de Call Center este mes" : x.cc === "NO" ? "Cita de Call Center de un mes previo" : "Nunca pasó por Call Center";
-      case "vis": return x.tipo + (x.origen ? " · " + x.origen : "");
-      case "apa": return (x.u || 1) + " unidad(es) · " + mxn(x.v || 0);
-      case "ava": return "Documentación: " + (x.doc || "sin dato");
-      case "rea": return "Pasó a " + (datos.asesores[x.a] || x.a);
+      case "rec": return x.ll ? x.ll + " llamada(s) del asesor en el mes" : "Sin llamada del asesor en el mes";
+      case "mov": return x.dur ? "Ventana de cambio " + x.dur : "";
+      case "exi": return "Confirmó cita: " + (x.cc || "vacío");
+      case "reg": return low(x.cc) === "sí" ? "Asignado este mes" : low(x.cc) === "no" ? "Asignado en mes previo" : "Sin paso por CC";
+      case "vis": return [x.tipo, x.origen, low(x.mm) === "sí" ? "lead del mismo mes" : ""].filter(Boolean).join(" · ");
+      case "apa": return (x.u || 0) + " unidad(es) · " + mxn(x.v || 0);
+      case "ava": return "Documentación: " + (x.doc || "vacío");
+      case "rea": return x.nuevo ? "Pasó a " + x.nuevo : "";
       default: return "";
     }
   }
@@ -344,7 +339,7 @@ details.defs dd{margin:0}
     $("lista-n").textContent = hs.length + " lead" + (hs.length === 1 ? "" : "s");
     if (!hs.length) { tb.appendChild(el("tr", {}, [el("td", { colspan: "4", cls: "empty", text: "Sin leads en este indicador." })])); return; }
     hs.forEach(function (h) {
-      tb.appendChild(el("tr", {}, [el("td", {}, [el("a", { href: KOMMO + h.id, target: "_blank", rel: "noopener", text: datos.nombres[h.id] || ("Lead " + h.id) })]), el("td", { text: datos.asesores[h.a] || "—" }), el("td", { cls: "mono", text: h.f }), el("td", { text: detalle(h) })]));
+      tb.appendChild(el("tr", {}, [el("td", {}, [h.id ? el("a", { href: KOMMO + h.id, target: "_blank", rel: "noopener", text: h.n }) : h.n]), el("td", { text: h.a || "—" }), el("td", { cls: "mono", text: h.f }), el("td", { text: detalle(h) })]));
     });
   }
   function pintar() { pintarControles(); pintarTrend(); pintarTabla(); pintarLista(); }
