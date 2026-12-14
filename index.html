@@ -189,7 +189,7 @@ details.defs dd{margin:0}
       <p>Qué tiene que hacer cada asesor en Kommo para que su número suba: <a href="manual-scorecard.pdf" target="_blank" rel="noopener">Manual para asesores (PDF)</a>.</p>
       <dl>
         <dt>De dónde salen los números</dt><dd>De las mismas filas y fórmulas del archivo «CRM · Reporte de métricas 2026 · Valcasa», que llenan los webhooks de Kommo al mover cada lead. Por eso el panel cuadra siempre con el Scorecard que revisa Sandy. Si un número no cuadra con lo que pasó, se corrige en Kommo, nunca a mano en la hoja.</dd>
-        <dt>Revisión automática</dt><dd>Cada vez que se abre, el panel lee también la hoja «Scorecard 2026» y compara cifra por cifra. En la vista del equipo siempre muestra los números del Sheet; si en algún mes la hoja tiene cifras editadas a mano, avisa arriba de la tabla y marca con ⚠ el indicador cuya lista de leads no da la misma cantidad. Un flujo de n8n hace la misma revisión cada hora y avisa si algo deja de cuadrar o si los datos dejan de cargar. Si no hay conexión, el panel muestra los últimos datos cargados.</dd>
+        <dt>Revisión automática</dt><dd>Cada vez que se abre (y cada 5 minutos), el panel lee también la hoja «Scorecard 2026» y compara cifra por cifra. En la vista del equipo siempre muestra los números del Sheet; si en algún mes la hoja tiene cifras editadas a mano, avisa arriba de la tabla y marca con ⚠ el indicador cuya lista de leads no da la misma cantidad. Si los datos no cargan, el panel reintenta y, si sigue fallando, usa la copia buena que un flujo de n8n guarda cada hora; si tampoco hay conexión, muestra los últimos datos que se cargaron en ese equipo.</dd>
         <dt>Leads de liner recibidos / contactados por llamada</dt><dd>Pestaña «Leads Ventas» por mes de cambio de etapa; contactado = tiene al menos una llamada del asesor en CallPicker en el mes de recepción.</dd>
         <dt>Contactados por movimiento y tiempo</dt><dd>Pestaña «Tiempo de Contacto»; el tiempo es el promedio de su ventana de cambio.</dd>
         <dt>Leads reasignados</dt><dd>Pestaña «Reasignación 36hrs», contra el asesor anterior.</dd>
@@ -206,7 +206,8 @@ details.defs dd{margin:0}
 <script>
 (function () {
   "use strict";
-  var VERSION = "20261214T230000";
+  var VERSION = "20261214T233000";
+  var RESPALDO = "https://n8n-n8n.9qd6cz.easypanel.host/webhook/valcasa-ventas-respaldo?k=b82073e0891ff4f91a8a467a";
   var API = "https://n8n-n8n.9qd6cz.easypanel.host/webhook/valcasa-ventas-crm?k=b82073e0891ff4f91a8a467a";
   var KOMMO = "https://valcasa.kommo.com/leads/detail/";
   var EQUIPO = ["César Pérez", "Celina Martinez", "Abraham Sosa", "Luciano Pares", "Alexia Núñez Canche"];
@@ -368,12 +369,11 @@ details.defs dd{margin:0}
   function pintar() { pintarControles(); pintarTrend(); pintarTabla(); pintarLista(); }
 
   function cargar() {
-    fetch(API + "&_=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    function pedir(url) { return fetch(url + "&_=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) { if (!d || !d.hechos || !d.hechos.length) throw new Error("sin datos"); return d; }); }
+    pedir(API).catch(function () { return pedir(API); }).catch(function () { return pedir(RESPALDO); })
       .then(function (d) {
-        if (!d || !d.hechos) throw new Error("sin datos");
         datos = d; try { localStorage.setItem("vc-ventas-datos", JSON.stringify(d)); } catch (e) { }
-        $("error").hidden = true; $("dot").classList.remove("off"); $("estado").textContent = "En vivo";
+        $("error").hidden = true; $("dot").classList.remove("off"); $("estado").textContent = d.respaldo ? "Copia de respaldo" : "En vivo";
         $("actualizado").textContent = "Datos de " + new Date(d.generado).toLocaleString("es-MX", { timeZone: "America/Mexico_City", dateStyle: "medium", timeStyle: "short" }) + " (CDMX)";
         pintar();
       })
