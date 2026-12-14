@@ -125,6 +125,9 @@ details.defs dd{margin:0}
 .trend button{font:inherit; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; cursor:pointer; color:var(--ink); display:grid; gap:2px}
 .trend button[aria-pressed="true"]{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
 .trend .m{font-size:12px; color:var(--muted)} .trend .p{font-size:22px; font-weight:600; font-variant-numeric:tabular-nums}
+.aviso{margin:0 0 10px; padding:10px 12px; border:1px solid var(--line); border-left:3px solid var(--warn); border-radius:var(--radius); background:var(--surface); font-size:13px; color:var(--ink)}
+.aviso.ok{border-left-color:var(--good); color:var(--muted)}
+.dif{color:var(--warn); font-weight:600; margin-left:4px; cursor:help}
 .bar{height:4px; border-radius:2px; background:var(--line); overflow:hidden} .bar i{display:block; height:100%; background:var(--bar)}
 </style>
 </head>
@@ -161,6 +164,7 @@ details.defs dd{margin:0}
 
   <section class="sec">
     <div class="sechead"><h2 id="titulo">Scorecard</h2><span class="hint" id="nota-mes"></span></div>
+    <div class="aviso" id="aviso" hidden></div>
     <div class="tablewrap">
       <table class="sc">
         <thead><tr><th>Objetivo e indicador</th><th class="num">Peso</th><th class="num">Meta</th><th class="num">Real</th><th class="num">Variación</th><th>¿Cumplido?</th><th>Semáforo</th><th class="num">Cumplimiento</th></tr></thead>
@@ -185,6 +189,7 @@ details.defs dd{margin:0}
       <p>Qué tiene que hacer cada asesor en Kommo para que su número suba: <a href="manual-scorecard.pdf" target="_blank" rel="noopener">Manual para asesores (PDF)</a>.</p>
       <dl>
         <dt>De dónde salen los números</dt><dd>De las mismas filas y fórmulas del archivo «CRM · Reporte de métricas 2026 · Valcasa», que llenan los webhooks de Kommo al mover cada lead. Por eso el panel cuadra siempre con el Scorecard que revisa Sandy. Si un número no cuadra con lo que pasó, se corrige en Kommo, nunca a mano en la hoja.</dd>
+        <dt>Revisión automática</dt><dd>Cada vez que se abre, el panel lee también la hoja «Scorecard 2026» y compara cifra por cifra. En la vista del equipo siempre muestra los números del Sheet; si en algún mes la hoja tiene cifras editadas a mano, avisa arriba de la tabla y marca con ⚠ el indicador cuya lista de leads no da la misma cantidad. Un flujo de n8n hace la misma revisión cada hora y avisa si algo deja de cuadrar o si los datos dejan de cargar. Si no hay conexión, el panel muestra los últimos datos cargados.</dd>
         <dt>Leads de liner recibidos / contactados por llamada</dt><dd>Pestaña «Leads Ventas» por mes de cambio de etapa; contactado = tiene al menos una llamada del asesor en CallPicker en el mes de recepción.</dd>
         <dt>Contactados por movimiento y tiempo</dt><dd>Pestaña «Tiempo de Contacto»; el tiempo es el promedio de su ventana de cambio.</dd>
         <dt>Leads reasignados</dt><dd>Pestaña «Reasignación 36hrs», contra el asesor anterior.</dd>
@@ -201,7 +206,7 @@ details.defs dd{margin:0}
 <script>
 (function () {
   "use strict";
-  var VERSION = "20261214T190000";
+  var VERSION = "20261214T230000";
   var API = "https://n8n-n8n.9qd6cz.easypanel.host/webhook/valcasa-ventas-crm?k=b82073e0891ff4f91a8a467a";
   var KOMMO = "https://valcasa.kommo.com/leads/detail/";
   var EQUIPO = ["César Pérez", "Celina Martinez", "Abraham Sosa", "Luciano Pares", "Alexia Núñez Canche"];
@@ -216,7 +221,7 @@ details.defs dd{margin:0}
   var pct = function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; };
   var pctC = function (v) { var x = Math.round(v * 10000) / 100; return (x % 1 ? x.toFixed(2) : String(x)) + "%"; };
   var mxn = function (v) { return "$" + Math.round(v).toLocaleString("es-MX"); };
-  function hm(h) { if (h == null) return "—"; var t = Math.round(h * 3600), H = Math.floor(t / 3600), M = Math.floor((t % 3600) / 60), S = t % 60; return H + ":" + String(M).padStart(2, "0") + ":" + String(S).padStart(2, "0"); }
+  function hm(h) { if (h == null) return "—"; var t = Math.round(h * 3600 + 1e-6), H = Math.floor(t / 3600), M = Math.floor((t % 3600) / 60), S = t % 60; return H + ":" + String(M).padStart(2, "0") + ":" + String(S).padStart(2, "0"); }
   var low = function (s) { return String(s || "").toLowerCase(); };
 
   // Indicadores: cada uno cuenta las filas de una pestaña del CRM con el mismo criterio que la fórmula del Sheet
@@ -272,7 +277,8 @@ details.defs dd{margin:0}
     var r = o.real(c), cump = o.cump(w, r, asesor);
     return { w: w, real: r, logro: w ? cump / w : 0, ok: r == null ? null : o.ok(r), cump: cump };
   }
-  function total(mes, asesor) { var c = conteos(hechosDe(mes, asesor)), s = 0; OBJ.forEach(function (o) { var e = evaluar(o, c, asesor); if (e) s += e.cump; }); return s; }
+  function oficialDe(mes, asesor) { return !asesor && datos.oficial && datos.oficial[mes] && datos.oficial[mes].total != null ? datos.oficial[mes] : null; }
+  function total(mes, asesor) { var of = oficialDe(mes, asesor); if (of) return of.total; var c = conteos(hechosDe(mes, asesor)), s = 0; OBJ.forEach(function (o) { var e = evaluar(o, c, asesor); if (e) s += e.cump; }); return s; }
   function sem(l) { return el("span", { cls: "sem " + (l >= .999 ? "v" : l >= .7 ? "a" : "r"), title: l >= .999 ? "Verde" : l >= .7 ? "Ámbar" : "Rojo" }); }
 
   function pintarControles() {
@@ -296,12 +302,15 @@ details.defs dd{margin:0}
     });
   }
   function pintarTabla() {
-    var hs = hechosDe(sel.mes, sel.asesor), c = conteos(hs), tb = $("sc"), s = 0, sw = 0;
+    var hs = hechosDe(sel.mes, sel.asesor), c = conteos(hs), tb = $("sc"), s = 0, sw = 0, of = oficialDe(sel.mes, sel.asesor);
     tb.textContent = "";
+    pintarAviso(of);
     $("titulo").textContent = "Scorecard · " + (sel.asesor || "Todo el equipo") + " · " + nomMes(sel.mes);
     $("nota-mes").textContent = sel.mes === hoyMes() ? "Mes en curso: se actualiza al abrir la página" : "";
     OBJ.forEach(function (o, i) {
       var e = evaluar(o, c, sel.asesor); if (!e) return;
+      var oo = of && of.obj[i];
+      if (oo && oo.cump != null) { e.real = oo.real; e.cump = oo.cump; e.logro = e.w ? e.cump / e.w : 0; var cu = low(oo.cumplido); e.ok = cu === "sí" || cu === "si" ? true : cu === "no" ? false : (e.real == null ? null : o.ok(e.real)); }
       s += e.cump; sw += e.w;
       var metaTxt = o.tipo === "max" ? "≤ " + pct(o.meta) : o.num ? String(o.meta) : pct(o.meta);
       var realTxt = e.real == null ? "Sin leads" : o.num ? String(e.real) : pct(e.real);
@@ -309,13 +318,27 @@ details.defs dd{margin:0}
       tb.appendChild(el("tr", { cls: "obj" }, [el("td", { text: (i + 1) + ". " + o.l }), el("td", { cls: "n", text: pct(e.w) }), el("td", { cls: "n", text: metaTxt }), el("td", { cls: "n", text: realTxt }), el("td", { cls: "n", text: varTxt }),
         el("td", {}, [e.ok == null ? el("span", { cls: "na", text: "—" }) : el("span", { cls: e.ok ? "si" : "no", text: e.ok ? "Sí" : "No" })]), el("td", {}, [sem(e.logro)]), el("td", { cls: "n", text: pctC(e.cump) })]));
       o.inds.forEach(function (k) {
-        var d = IND[k], lista = filtrar(hs, k), val = d.valor ? d.valor(lista) : String(lista.length);
-        var tr = el("tr", { cls: "ind click" + (sel.ind === k ? " sel" : "") }, [el("td", { text: d.l }), el("td"), el("td"), el("td", { cls: "n" }, [el("button", { type: "button", cls: "lnk", text: val, "aria-label": d.l + ": ver leads" })]), el("td"), el("td"), el("td"), el("td")]);
+        var d = IND[k], lista = filtrar(hs, k), val = d.valor ? d.valor(lista) : String(lista.length), marca = null;
+        if (of && of.filas && k in of.filas) {
+          var sv = of.filas[k], oval = sv == null ? "—" : k === "mov_t" ? hm(sv) : k === "apa_v" ? mxn(sv) : String(sv);
+          var igual = k === "mov_t" ? (function () { var l = lista.filter(function (h) { return h.x.h != null; }); return sv != null && l.length && Math.abs(sv - l.reduce(function (t, h) { return t + h.x.h; }, 0) / l.length) * 3600 <= 1; })() : oval === val;
+          if (!igual) marca = el("span", { cls: "dif", text: "⚠", title: "El Sheet dice " + oval + "; en las filas del CRM hay " + val + ". Se muestra la cifra del Sheet." });
+          val = oval;
+        }
+        var tr = el("tr", { cls: "ind click" + (sel.ind === k ? " sel" : "") }, [el("td", { text: d.l }), el("td"), el("td"), el("td", { cls: "n" }, [el("button", { type: "button", cls: "lnk", text: val, "aria-label": d.l + ": ver leads" }), marca]), el("td"), el("td"), el("td"), el("td")]);
         tr.addEventListener("click", function () { sel.ind = k; pintarTabla(); pintarLista(); $("lista-sec").scrollIntoView({ behavior: "smooth", block: "start" }); });
         tb.appendChild(tr);
       });
     });
-    tb.appendChild(el("tr", { cls: "tot" }, [el("td", { text: "Total" }), el("td", { cls: "n", text: pct(sw) }), el("td"), el("td"), el("td"), el("td"), el("td", {}, [sem(s / (sw || 1))]), el("td", { cls: "n", text: pctC(s) })]));
+    tb.appendChild(el("tr", { cls: "tot" }, [el("td", { text: "Total" }), el("td", { cls: "n", text: pct(sw) }), el("td"), el("td"), el("td"), el("td"), el("td", {}, [sem(s / (sw || 1))]), el("td", { cls: "n", text: pctC(of ? of.total : s) })]));
+  }
+  function pintarAviso(of) {
+    var a = $("aviso"), rv = datos.revision, rm = rv && rv.meses && rv.meses[sel.mes];
+    a.hidden = true; a.className = "aviso"; a.textContent = "";
+    if (!sel.asesor && of && rm && !rm.cuadra) { a.hidden = false; a.textContent = "Este mes el Sheet tiene cifras que no salen solo de las filas del CRM (capturadas o editadas a mano). El panel muestra las del Sheet; donde la lista de leads tiene otra cantidad verás ⚠."; }
+    else if (!sel.asesor && rv && !rv.leido) { a.hidden = false; a.textContent = "No se pudo leer la hoja «Scorecard 2026» en este momento: las cifras se calcularon con las filas del CRM y sus mismas fórmulas."; }
+    else if (sel.asesor) { a.hidden = false; a.className = "aviso ok"; a.textContent = "Vista por asesor: se calcula con las filas del CRM y las fórmulas del «Espejo | Scorecard 2026 | Por Asesor»."; }
+    else if (of && rm && rm.cuadra) { a.hidden = false; a.className = "aviso ok"; a.textContent = "Revisado contra el Sheet: cada cifra y cada lista de leads coinciden."; }
   }
   function detalle(h) {
     var x = h.x;
@@ -349,13 +372,18 @@ details.defs dd{margin:0}
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) {
         if (!d || !d.hechos) throw new Error("sin datos");
-        datos = d; $("error").hidden = true; $("dot").classList.remove("off"); $("estado").textContent = "En vivo";
+        datos = d; try { localStorage.setItem("vc-ventas-datos", JSON.stringify(d)); } catch (e) { }
+        $("error").hidden = true; $("dot").classList.remove("off"); $("estado").textContent = "En vivo";
         $("actualizado").textContent = "Datos de " + new Date(d.generado).toLocaleString("es-MX", { timeZone: "America/Mexico_City", dateStyle: "medium", timeStyle: "short" }) + " (CDMX)";
         pintar();
       })
       .catch(function () {
         $("dot").classList.add("off"); $("estado").textContent = "Sin conexión";
-        if (!datos) { var e = $("error"); e.hidden = false; e.textContent = "No se pudieron cargar los datos. Se vuelve a intentar en un minuto."; }
+        if (!datos) { try { datos = JSON.parse(localStorage.getItem("vc-ventas-datos") || "null"); } catch (e) { datos = null; } }
+        var e = $("error"); e.hidden = false;
+        if (datos && datos.hechos) { e.textContent = "No se pudo conectar ahora; se muestran los últimos datos cargados. Se vuelve a intentar en un minuto."; $("actualizado").textContent = "Datos de " + new Date(datos.generado).toLocaleString("es-MX", { timeZone: "America/Mexico_City", dateStyle: "medium", timeStyle: "short" }) + " (CDMX)"; pintar(); }
+        else e.textContent = "No se pudieron cargar los datos. Se vuelve a intentar en un minuto.";
+        setTimeout(cargar, 60000);
       });
   }
   function revisarVersion() {
