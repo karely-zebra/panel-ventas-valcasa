@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Scorecard mensual del equipo de ventas de Valcasa.">
+<title>Scorecard Ventas · Valcasa</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230A0A0A%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2221%22%20font-family%3D%22Helvetica%2CArial%22%20font-size%3D%2213%22%20font-weight%3D%22700%22%20fill%3D%22%23FFFFFF%22%20text-anchor%3D%22middle%22%3EVC%3C%2Ftext%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Mismo sistema visual que el panel del webinar de Midstorage: neutros, Inter + JetBrains Mono, un solo acento. */
+:root{
+  color-scheme:light;
+  --ground:#F9FAFB; --surface:#FFFFFF; --surface-2:#F5F7FA;
+  --ink:#0A0A0A; --ink-2:#262626; --muted:#737373;
+  --line:rgba(10,10,10,.10); --line-strong:rgba(10,10,10,.16);
+  --accent:#0A0A0A; --on-accent:#FFFFFF;
+  --bar:#1F5FAE; --bar-soft:#C9D8EC;
+  --good:#0E7C4A; --good-soft:#EAF4EF;
+  --warn:#B26B00; --warn-soft:#FBF6EA;
+  --crit:#C0271C; --crit-soft:#FBECEA;
+  --radius:10px;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --body:"Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --ground:#0A0A0A; --surface:#161616; --surface-2:#1C1C1C;
+    --ink:#FFFFFF; --ink-2:#E5E5E5; --muted:#A3A3A3;
+    --line:rgba(255,255,255,.10); --line-strong:rgba(255,255,255,.18);
+    --accent:#FFFFFF; --on-accent:#0A0A0A;
+    --bar:#3B82D8; --bar-soft:#24364F;
+    --good:#35A06B; --good-soft:#11241B;
+    --warn:#D2A03A; --warn-soft:#241E10;
+    --crit:#E0685C; --crit-soft:#2A1512;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+h1,h2{margin:0; letter-spacing:-.02em; text-wrap:balance}
+a{color:var(--ink); text-decoration-thickness:1px; text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+.wrap{max-width:1180px; margin:0 auto; padding-block:28px 56px; padding-left:max(20px, env(safe-area-inset-left,0px)); padding-right:max(20px, env(safe-area-inset-right,0px)); display:grid; gap:36px}
+.eyebrow{font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--muted)}
+.top{display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; justify-content:space-between}
+.brand{display:flex; gap:12px; align-items:center}
+.mark{width:34px; height:34px; flex:none; border-radius:8px; background:var(--accent); color:var(--on-accent); font-family:var(--mono); font-weight:700; font-size:12px; display:grid; place-items:center}
+h1{font-size:26px; font-weight:700}
+.sub{color:var(--muted); font-size:13px; margin:2px 0 0}
+.status{font-family:var(--mono); font-size:11px; color:var(--muted); text-align:right; display:grid; gap:2px}
+.status b{color:var(--ink); font-weight:500}
+.dot{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--good); margin-right:6px; vertical-align:1px}
+.dot.off{background:var(--crit)}
+.lead{font-size:18px; max-width:68ch; margin:0; line-height:1.45}
+.lead b{font-variant-numeric:tabular-nums}
+.sec{display:grid; gap:14px; min-width:0}
+.sechead{display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; justify-content:space-between}
+h2{font-size:18px; font-weight:600}
+.hint{color:var(--muted); font-size:12px; margin:0}
+select{font:inherit; font-size:13px; color:var(--ink); background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; padding:6px 10px}
+.cards{display:grid; grid-template-columns:repeat(auto-fill, minmax(165px,1fr)); gap:12px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:grid; gap:4px; align-content:start; min-width:0}
+.card .lbl{font-size:12px; color:var(--muted)}
+.card .num{font-size:30px; font-weight:600; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.15}
+.card .note{font-size:11.5px; color:var(--muted)}
+.card.alert{border-color:var(--crit); background:var(--crit-soft)}
+.card.alert .num{color:var(--crit)}
+.card.ok .num{color:var(--good)}
+.dual{display:flex; gap:14px; align-items:baseline; flex-wrap:wrap}
+.dual .sub2{font-size:11px; color:var(--muted); display:block; letter-spacing:.02em}
+.dual .num2{font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--ink-2)}
+.charts{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:12px}
+.chartbox{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 14px 8px; display:grid; gap:6px; min-width:0}
+.chart{position:relative; min-height:170px}
+.chart svg{display:block; width:100%; height:auto}
+.chart text{fill:var(--muted); font-family:var(--mono); font-size:10px}
+.tip{position:absolute; pointer-events:none; background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; padding:5px 8px; font-size:12px; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,.12); color:var(--ink)}
+.rango{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.rango input[type=date]{font:inherit; font-size:13px; color:var(--ink); background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; padding:5px 8px}
+.rango .sep{color:var(--muted); font-size:12px}
+.tabs{display:flex; flex-wrap:wrap; gap:6px}
+.tab{font:inherit; font-size:13px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 14px; cursor:pointer}
+.tab .n{font-family:var(--mono); font-size:11px; color:var(--muted); margin-left:6px}
+.tab[aria-selected="true"]{background:var(--accent); color:var(--on-accent); border-color:var(--accent)}
+.tab[aria-selected="true"] .n{color:var(--on-accent); opacity:.75}
+.tablewrap{overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius)}
+table{width:100%; border-collapse:collapse; font-size:13px}
+th{text-align:left; font-weight:500; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap; background:var(--surface-2)}
+td{padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num, th.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+td.mono{font-family:var(--mono); font-size:12px; white-space:nowrap; color:var(--ink-2)}
+.empty{color:var(--muted); padding:16px}
+.pill{display:inline-block; font-size:11px; padding:1px 8px; border-radius:999px; background:var(--warn-soft); color:var(--warn); white-space:nowrap}
+.pill.crit{background:var(--crit-soft); color:var(--crit)}
+details.defs{font-size:13px; color:var(--muted)}
+details.defs summary{cursor:pointer; color:var(--ink)}
+details.defs dl{display:grid; grid-template-columns:minmax(0,15rem) minmax(0,1fr); gap:6px 18px; margin:14px 0 0}
+details.defs dt{color:var(--ink)}
+details.defs dd{margin:0}
+.err{background:var(--crit-soft); color:var(--crit); border-radius:var(--radius); padding:12px 14px; font-size:13px}
+@media (max-width:560px){ details.defs dl{grid-template-columns:1fr} .card .num{font-size:26px} .status{text-align:left} }
+@media (prefers-reduced-motion: no-preference){ .card,.chartbox{transition:border-color .2s} }
+/* Propio del scorecard de Ventas */
+.controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.sc td, .sc th{padding:9px 12px}
+.sc tr.obj td{background:var(--surface-2); font-weight:600; border-top:1px solid var(--line-strong)}
+.sc tr.ind td:first-child{padding-left:28px; color:var(--ink-2)}
+.sc tr.ind.click{cursor:pointer}
+.sc tr.ind.click:hover td{background:var(--surface-2)}
+.sc tr.ind.sel td{background:var(--bar-soft)}
+.sc tr.tot td{font-weight:700; border-top:2px solid var(--line-strong); background:var(--surface-2)}
+.sc .n{font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap}
+.sc button.lnk{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:3px; font-variant-numeric:tabular-nums}
+.sem{display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-1px}
+.sem.v{background:var(--good)} .sem.a{background:var(--warn)} .sem.r{background:var(--crit)} .sem.g{background:var(--line-strong)}
+.si{color:var(--good); font-weight:600} .no{color:var(--crit); font-weight:600} .na{color:var(--muted)}
+.trend{display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px}
+.trend button{font:inherit; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; cursor:pointer; color:var(--ink); display:grid; gap:2px}
+.trend button[aria-pressed="true"]{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+.trend .m{font-size:12px; color:var(--muted)} .trend .p{font-size:22px; font-weight:600; font-variant-numeric:tabular-nums}
+.bar{height:4px; border-radius:2px; background:var(--line); overflow:hidden} .bar i{display:block; height:100%; background:var(--bar)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">VC</div>
+      <div>
+        <div class="eyebrow">Valcasa · Ventas</div>
+        <h1>Scorecard del equipo de ventas</h1>
+        <p class="sub">Equipo de Karla Aguirre · calculado directo de Kommo y CallPicker cada vez que abres la página</p>
+      </div>
+    </div>
+    <div class="status" aria-live="polite">
+      <span><span class="dot" id="dot"></span><b id="estado">Cargando…</b></span>
+      <span id="actualizado">—</span>
+    </div>
+  </header>
+
+  <div class="err" id="error" hidden></div>
+
+  <section class="sec">
+    <div class="sechead">
+      <div class="controls">
+        <select id="asesor" aria-label="Asesor"></select>
+        <select id="mes" aria-label="Mes"></select>
+      </div>
+      <p class="hint">Toca un número para ver los leads detrás de él.</p>
+    </div>
+    <div class="trend" id="trend" aria-label="Cumplimiento total por mes"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><h2 id="titulo">Scorecard</h2><span class="hint" id="nota-mes"></span></div>
+    <div class="tablewrap">
+      <table class="sc">
+        <thead><tr><th>Objetivo e indicador</th><th class="num">Peso</th><th class="num">Meta</th><th class="num">Real</th><th class="num">Variación</th><th>¿Cumplido?</th><th>Semáforo</th><th class="num">Cumplimiento</th></tr></thead>
+        <tbody id="sc"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec" id="lista-sec">
+    <div class="sechead"><h2 id="lista-titulo">Leads</h2><span class="hint" id="lista-n"></span></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Lead</th><th>Asesor</th><th>Fecha</th><th>Detalle</th></tr></thead>
+        <tbody id="lista"><tr><td colspan="4" class="empty">Elige un indicador de la tabla.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec">
+    <details class="defs">
+      <summary>Cómo se mide cada indicador</summary>
+      <dl>
+        <dt>Leads de Liner recibidos</dt><dd>Leads que entran a «CITA AGENDADA CC» en el embudo de Ventas en el mes. Cuentan para el asesor que los recibe.</dd>
+        <dt>Contactados por llamada</dt><dd>De esos, los que tienen al menos una llamada saliente del mismo asesor en CallPicker, desde que llegaron hasta fin de mes.</dd>
+        <dt>Contactados por movimiento y tiempo</dt><dd>Entradas a «PRIMER CONTACTO / CONFIRMACIÓN Asesor». El tiempo promedio cuenta solo las que vienen directo de «CITA AGENDADA CC», desde que llegó hasta que lo movieron.</dd>
+        <dt>Leads reasignados</dt><dd>Cambios de responsable de un asesor a otro hechos por el robot (sin atención a tiempo). Se cuentan contra el asesor que lo tenía.</dd>
+        <dt>Contacto exitoso y cita confirmada</dt><dd>Entradas a «PRIMER CONTACTO REALIZADO EXITOSO»; confirmada = el campo «Cita Confirmada (Ventas)» dice «Si». El % se calcula sobre los leads de Liner recibidos, igual que el Sheet.</dd>
+        <dt>Regresan a Call Center</dt><dd>Entradas a «REGRESAR A CALL CENTER». Se separan según si su cita del Call Center fue ese mes, un mes anterior o si nunca pasó por Call Center.</dd>
+        <dt>Visitas</dt><dd>Entradas a «VISITA REALIZADA» o «Videollamada REALIZADA». El objetivo usa las visitas de leads de Call Center (campo «Origen de lead (ventas)») entre los leads de Liner recibidos.</dd>
+        <dt>Apartados</dt><dd>Registros de apartado (unidades y valor de la propiedad) con fecha del mes.</dd>
+        <dt>Documentación</dt><dd>Leads que entran a «AVALÚO» en el embudo Firma; entregada = el campo «Documentación Apartado» dice «Entregada».</dd>
+        <dt>Firmas de contrato y escrituración</dt><dd>Entradas a «firma de contrato» y a «Logrado con éxito (CARPETA COMPLETA)» en el embudo Firma.</dd>
+        <dt>Cumplimiento</dt><dd>Peso × lo logrado contra la meta, con tope en 100 %. En metas de «igual o menor», se cumple si no se pasa. Si en el mes no hubo leads recibidos, los objetivos en % se dan por cumplidos. Semáforo: verde 100 %, ámbar desde 70 %, rojo abajo.</dd>
+      </dl>
+    </details>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var VERSION = "20261214T140000";
+  var API = "https://n8n-n8n.9qd6cz.easypanel.host/webhook/valcasa-ventas?k=b82073e0891ff4f91a8a467a";
+  var KOMMO = "https://valcasa.kommo.com/leads/detail/";
+  var EQUIPO = ["9480196", "9480208", "9480216", "9480220", "15313283"];
+  var INICIO = "2026-07";
+  var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  var datos = null, sel = { asesor: "", mes: "", ind: null };
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, kids) { var e = document.createElement(tag); if (attrs) for (var k in attrs) { if (k === "text") e.textContent = attrs[k]; else if (k === "cls") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }); return e; }
+  function nomMes(m) { var p = m.split("-"); return MESES[+p[1] - 1] + " " + p[0]; }
+  function hoyMes() { var f = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit" }).format(new Date()); return f.slice(0, 7); }
+  function mesesLista() { var out = [], m = INICIO, fin = hoyMes(); while (m <= fin) { out.push(m); var p = m.split("-").map(Number); p[1]++; if (p[1] > 12) { p[1] = 1; p[0]++; } m = p[0] + "-" + String(p[1]).padStart(2, "0"); } return out; }
+  var pct = function (v) { return v == null ? "—" : Math.round(v * 100) + "%"; };
+  var mxn = function (v) { return "$" + Math.round(v).toLocaleString("es-MX"); };
+  function hm(min) { if (min == null) return "—"; var h = Math.floor(min / 60), m = Math.round(min % 60); return h + ":" + String(m).padStart(2, "0") + " h"; }
+
+  // Indicadores: filtro sobre los hechos del mes (y del asesor si hay uno elegido)
+  var IND = {
+    rec: { l: "Leads de Liner recibidos en ventas", t: "rec" },
+    rec_ll: { l: "Leads contactados por llamada", t: "rec", f: function (h) { return h.x.ll > 0; } },
+    mov: { l: "Leads contactados por movimiento", t: "mov" },
+    mov_cc: { l: "Tiempo promedio de contacto (por movimiento)", t: "mov", f: function (h) { return h.x.de === 50760809 && h.x.min != null; }, valor: function (hs) { return hs.length ? hm(hs.reduce(function (s, h) { return s + h.x.min; }, 0) / hs.length) : "—"; } },
+    rea: { l: "Leads reasignados", t: "rea" },
+    exi: { l: "Leads en «contacto exitoso»", t: "exi" },
+    exi_cc: { l: "Leads con cita confirmada", t: "exi", f: function (h) { return h.x.cc === "Si"; } },
+    reg: { l: "Leads que regresan a Call Center", t: "reg" },
+    reg_si: { l: "Su cita de Call Center fue este mes", t: "reg", f: function (h) { return h.x.cc === "SÍ"; } },
+    reg_no: { l: "Su cita de Call Center fue en mes(es) previo(s)", t: "reg", f: function (h) { return h.x.cc === "NO"; } },
+    reg_sin: { l: "Sin paso por Call Center", t: "reg", f: function (h) { return h.x.cc === "SIN CC"; } },
+    vis: { l: "Visitas totales", t: "vis" },
+    vis_mm: { l: "De leads de Call Center agendados este mes", t: "vis", f: function (h) { return h.x.mm; } },
+    vis_prev: { l: "De leads de Call Center de meses previos", t: "vis", f: function (h) { return h.x.cc && !h.x.mm; } },
+    vis_cc: { l: "Visitas de leads de Call Center", t: "vis", f: function (h) { return h.x.origen === "Callcenter"; } },
+    vis_am: { l: "Visitas de Alta Manual (asesores)", t: "vis", f: function (h) { return h.x.origen === "Alta manual"; } },
+    vis_sp: { l: "Visitas sin perfilamiento", t: "vis", f: function (h) { return h.x.origen === "Sin perfilamiento"; } },
+    vis_rl: { l: "Visitas de reactivados de Lost", t: "vis", f: function (h) { return h.x.origen === "Reactivado Lost"; } },
+    vis_pr: { l: "Visitas presenciales", t: "vis", f: function (h) { return h.x.tipo === "Presencial"; } },
+    vis_vi: { l: "Videollamadas", t: "vis", f: function (h) { return h.x.tipo === "Videollamada"; } },
+    apa: { l: "Leads que apartaron", t: "apa" },
+    apa_u: { l: "Unidades apartadas", t: "apa", valor: function (hs) { return String(hs.reduce(function (s, h) { return s + (h.x.u || 0); }, 0)); } },
+    apa_v: { l: "Valor de apartados", t: "apa", valor: function (hs) { return mxn(hs.reduce(function (s, h) { return s + (h.x.v || 0); }, 0)); } },
+    ava: { l: "Leads en avalúo", t: "ava" },
+    ava_e: { l: "Documentación entregada", t: "ava", f: function (h) { return h.x.doc === "Entregada"; } },
+    ava_p: { l: "Documentación pendiente", t: "ava", f: function (h) { return h.x.doc !== "Entregada"; } },
+    con: { l: "Firmas de contrato", t: "con" },
+    esc: { l: "Escrituraciones (carpeta completa)", t: "esc" }
+  };
+
+  // Objetivos: mismos pesos y metas que el Sheet (general y por asesor)
+  var OBJ = [
+    { k: "pa", l: "Primera atención de leads", wG: .15, wA: .25, meta: 1, tipo: "min", real: function (c) { return razon(c.rec_ll, c.rec); }, inds: ["rec", "rec_ll", "mov", "mov_cc"] },
+    { k: "re", l: "Mantener en cero los leads reasignados", wG: .05, wA: .05, meta: 0, tipo: "cero", real: function (c) { return razon(c.rea, c.rec, c.rea ? 1 : 0); }, inds: ["rea"] },
+    { k: "cc", l: "Lograr la confirmación de citas", wG: .20, wA: .25, meta: .8, tipo: "min", real: function (c) { return razon(c.exi_cc, c.rec); }, inds: ["exi", "exi_cc"] },
+    { k: "rg", l: "Reducir leads regresados al Call Center", wG: .05, wA: .05, meta: .2, tipo: "max", real: function (c) { return razon(c.reg, c.rec); }, inds: ["reg", "reg_si", "reg_no", "reg_sin"] },
+    { k: "vi", l: "Registrar visitas realizadas", wG: .20, wA: .15, meta: .6, tipo: "min", real: function (c) { return razon(c.vis_cc, c.rec); }, inds: ["vis", "vis_mm", "vis_prev", "vis_cc", "vis_am", "vis_sp", "vis_rl", "vis_pr", "vis_vi"] },
+    { k: "ap", l: "Lograr apartados", wG: .15, wA: .25, meta: 2, tipo: "min", num: true, real: function (c) { return c.apa_u; }, inds: ["apa", "apa_u", "apa_v"] },
+    { k: "do", l: "Documentación completa", wG: .10, meta: 1, tipo: "min", real: function (c) { return razon(c.ava_e, c.ava); }, inds: ["ava", "ava_e", "ava_p"] },
+    { k: "fc", l: "Firmas de contrato", wG: .05, meta: 8, tipo: "min", num: true, real: function (c) { return c.con; }, inds: ["con"] },
+    { k: "es", l: "Escrituración", wG: .05, meta: 9, tipo: "min", num: true, real: function (c) { return c.esc; }, inds: ["esc"] }
+  ];
+  function razon(a, b, siCero) { return b ? a / b : (siCero == null ? null : siCero); }
+
+  function hechosDe(mes, asesor) { return datos.hechos.filter(function (h) { return h.f.slice(0, 7) === mes && (!asesor || h.a === asesor); }); }
+  function filtrar(hs, k) { var d = IND[k]; return hs.filter(function (h) { return h.t === d.t && (!d.f || d.f(h)); }); }
+  function conteos(hs) { var c = {}; for (var k in IND) c[k] = filtrar(hs, k).length; c.apa_u = filtrar(hs, "apa").reduce(function (s, h) { return s + (h.x.u || 0); }, 0); return c; }
+  function evaluar(o, c, asesor) {
+    var w = asesor ? o.wA : o.wG; if (w == null) return null;
+    var r = o.real(c), logro;
+    if (r == null) logro = 1;
+    else if (o.tipo === "min") logro = o.meta ? Math.min(r / o.meta, 1) : 1;
+    else if (o.tipo === "max") logro = r <= o.meta ? 1 : o.meta / r;
+    else logro = r === 0 ? 1 : 0;
+    var ok = r == null ? null : (o.tipo === "min" ? r >= o.meta : r <= o.meta);
+    return { w: w, real: r, logro: logro, ok: ok, cump: w * logro };
+  }
+  function total(mes, asesor) { var c = conteos(hechosDe(mes, asesor)), s = 0; OBJ.forEach(function (o) { var e = evaluar(o, c, asesor); if (e) s += e.cump; }); return s; }
+  function sem(l) { return el("span", { cls: "sem " + (l >= .999 ? "v" : l >= .7 ? "a" : "r"), title: l >= .999 ? "Verde" : l >= .7 ? "Ámbar" : "Rojo" }); }
+
+  function pintarControles() {
+    var a = $("asesor"); if (!a.options.length) {
+      a.appendChild(el("option", { value: "", text: "Todo el equipo" }));
+      EQUIPO.forEach(function (id) { a.appendChild(el("option", { value: id, text: datos.asesores[id] || id })); });
+    }
+    var m = $("mes"); if (!m.options.length) {
+      mesesLista().reverse().forEach(function (x) { m.appendChild(el("option", { value: x, text: nomMes(x) })); });
+      sel.mes = sel.mes || hoyMes();
+    }
+    a.value = sel.asesor; m.value = sel.mes;
+  }
+  function pintarTrend() {
+    var t = $("trend"); t.textContent = "";
+    mesesLista().slice(-6).forEach(function (m) {
+      var v = total(m, sel.asesor);
+      var b = el("button", { type: "button", "aria-pressed": String(m === sel.mes) }, [el("span", { cls: "m", text: nomMes(m) + (m === hoyMes() ? " · en curso" : "") }), el("span", { cls: "p", text: pct(v) }), el("span", { cls: "bar" }, [el("i", { style: "width:" + Math.round(v * 100) + "%" })])]);
+      b.addEventListener("click", function () { sel.mes = m; sel.ind = null; pintar(); });
+      t.appendChild(b);
+    });
+  }
+  function pintarTabla() {
+    var hs = hechosDe(sel.mes, sel.asesor), c = conteos(hs), tb = $("sc"), s = 0, sw = 0;
+    tb.textContent = "";
+    $("titulo").textContent = "Scorecard · " + (sel.asesor ? datos.asesores[sel.asesor] : "Todo el equipo") + " · " + nomMes(sel.mes);
+    $("nota-mes").textContent = sel.mes === hoyMes() ? "Mes en curso: se actualiza al abrir la página" : "";
+    OBJ.forEach(function (o, i) {
+      var e = evaluar(o, c, sel.asesor); if (!e) return;
+      s += e.cump; sw += e.w;
+      var metaTxt = o.tipo === "max" ? "≤ " + pct(o.meta) : o.num ? String(o.meta) : pct(o.meta);
+      var realTxt = e.real == null ? "Sin leads" : o.num ? String(e.real) : pct(e.real);
+      var varTxt = e.real == null ? "—" : o.num ? String(e.real - o.meta) : (Math.round((e.real - o.meta) * 100) + "%");
+      tb.appendChild(el("tr", { cls: "obj" }, [el("td", { text: (i + 1) + ". " + o.l }), el("td", { cls: "n", text: pct(e.w) }), el("td", { cls: "n", text: metaTxt }), el("td", { cls: "n", text: realTxt }), el("td", { cls: "n", text: varTxt }),
+        el("td", {}, [e.ok == null ? el("span", { cls: "na", text: "—" }) : el("span", { cls: e.ok ? "si" : "no", text: e.ok ? "Sí" : "No" })]), el("td", {}, [sem(e.logro)]), el("td", { cls: "n", text: pct(e.cump) })]));
+      o.inds.forEach(function (k) {
+        var d = IND[k], lista = filtrar(hs, k), val = d.valor ? d.valor(lista) : String(lista.length);
+        var tr = el("tr", { cls: "ind click" + (sel.ind === k ? " sel" : "") }, [el("td", { text: d.l }), el("td"), el("td"), el("td", { cls: "n" }, [el("button", { type: "button", cls: "lnk", text: val, "aria-label": d.l + ": ver leads" })]), el("td"), el("td"), el("td"), el("td")]);
+        tr.addEventListener("click", function () { sel.ind = k; pintarTabla(); pintarLista(); $("lista-sec").scrollIntoView({ behavior: "smooth", block: "start" }); });
+        tb.appendChild(tr);
+      });
+    });
+    tb.appendChild(el("tr", { cls: "tot" }, [el("td", { text: "Total" }), el("td", { cls: "n", text: pct(sw) }), el("td"), el("td"), el("td"), el("td"), el("td", {}, [sem(s / (sw || 1))]), el("td", { cls: "n", text: pct(s) })]));
+  }
+  function detalle(h) {
+    var x = h.x;
+    switch (h.t) {
+      case "rec": return x.ll ? x.ll + " llamada(s) del asesor" : "Sin llamada del asesor";
+      case "mov": return x.min != null ? "Movido " + hm(x.min) + " después de su etapa anterior" : "";
+      case "exi": return "Cita confirmada: " + (x.cc || "sin dato");
+      case "reg": return x.cc === "SÍ" ? "Cita de Call Center este mes" : x.cc === "NO" ? "Cita de Call Center de un mes previo" : "Nunca pasó por Call Center";
+      case "vis": return x.tipo + (x.origen ? " · " + x.origen : "");
+      case "apa": return (x.u || 1) + " unidad(es) · " + mxn(x.v || 0);
+      case "ava": return "Documentación: " + (x.doc || "sin dato");
+      case "rea": return "Pasó a " + (datos.asesores[x.a] || x.a);
+      default: return "";
+    }
+  }
+  function pintarLista() {
+    var tb = $("lista"); tb.textContent = "";
+    if (!sel.ind) { $("lista-titulo").textContent = "Leads"; $("lista-n").textContent = ""; tb.appendChild(el("tr", {}, [el("td", { colspan: "4", cls: "empty", text: "Elige un indicador de la tabla." })])); return; }
+    var d = IND[sel.ind], hs = filtrar(hechosDe(sel.mes, sel.asesor), sel.ind).slice().reverse();
+    $("lista-titulo").textContent = d.l + " · " + nomMes(sel.mes);
+    $("lista-n").textContent = hs.length + " lead" + (hs.length === 1 ? "" : "s");
+    if (!hs.length) { tb.appendChild(el("tr", {}, [el("td", { colspan: "4", cls: "empty", text: "Sin leads en este indicador." })])); return; }
+    hs.forEach(function (h) {
+      tb.appendChild(el("tr", {}, [el("td", {}, [el("a", { href: KOMMO + h.id, target: "_blank", rel: "noopener", text: datos.nombres[h.id] || ("Lead " + h.id) })]), el("td", { text: datos.asesores[h.a] || "—" }), el("td", { cls: "mono", text: h.f }), el("td", { text: detalle(h) })]));
+    });
+  }
+  function pintar() { pintarControles(); pintarTrend(); pintarTabla(); pintarLista(); }
+
+  function cargar() {
+    fetch(API + "&_=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d || !d.hechos) throw new Error("sin datos");
+        datos = d; $("error").hidden = true; $("dot").classList.remove("off"); $("estado").textContent = "En vivo";
+        $("actualizado").textContent = "Datos de " + new Date(d.generado).toLocaleString("es-MX", { timeZone: "America/Mexico_City", dateStyle: "medium", timeStyle: "short" }) + " (CDMX)";
+        pintar();
+      })
+      .catch(function () {
+        $("dot").classList.add("off"); $("estado").textContent = "Sin conexión";
+        if (!datos) { var e = $("error"); e.hidden = false; e.textContent = "No se pudieron cargar los datos. Se vuelve a intentar en un minuto."; }
+      });
+  }
+  function revisarVersion() {
+    fetch("version.txt?_=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+      if (!t) return; var v = t.trim(); if (!v || v === VERSION) return;
+      if (/[?&]v=/.test(location.search) && decodeURIComponent(location.search.replace(/.*[?&]v=([^&]*).*/, "$1")) === v) return;
+      location.replace(location.pathname + "?v=" + encodeURIComponent(v) + location.hash);
+    }).catch(function () { });
+  }
+  $("asesor").addEventListener("change", function () { sel.asesor = this.value; pintar(); });
+  $("mes").addEventListener("change", function () { sel.mes = this.value; sel.ind = null; pintar(); });
+  cargar(); revisarVersion();
+  setInterval(cargar, 300000); setInterval(revisarVersion, 300000);
+})();
+</script>
+</body>
+</html>
